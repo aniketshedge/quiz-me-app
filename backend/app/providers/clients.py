@@ -239,9 +239,6 @@ class OpenAICompatibleProvider:
                     "schema": strict_schema,
                 },
             }
-        if request.max_output_tokens and self.name == "perplexity":
-            payload["max_tokens"] = request.max_output_tokens
-
         def post_payload(active_payload: dict[str, Any]) -> requests.Response:
             try:
                 return requests.post(
@@ -321,7 +318,7 @@ class GeminiProvider:
         payload: dict[str, Any] = {
             "systemInstruction": {"parts": [{"text": request.system_prompt}]},
             "contents": [{"parts": [{"text": request.user_prompt}]}],
-            "generationConfig": {"temperature": 0.2},
+            "generationConfig": {},
         }
         schema_requested = False
         if request.json_schema:

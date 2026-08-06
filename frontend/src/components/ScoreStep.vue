@@ -83,7 +83,7 @@ const panelAnimate = { opacity: 1, y: 0 };
 const panelTransition = computed(() =>
   reducedMotion.value
     ? { duration: 0.12 }
-    : { duration: 0.3, ease: "easeOut" }
+    : { duration: 0.3, ease: "easeOut" as const }
 );
 
 const scoreInitial = computed(() => (reducedMotion.value ? { opacity: 0 } : { opacity: 0, scale: 0.96 }));
@@ -91,6 +91,6 @@ const scoreAnimate = { opacity: 1, scale: 1 };
 const scoreTransition = computed(() =>
   reducedMotion.value
     ? { duration: 0.14 }
-    : { duration: 0.32, ease: "easeOut", delay: 0.08 }
+    : { duration: 0.32, ease: "easeOut" as const, delay: 0.08 }
 );
 </script>
