@@ -16,7 +16,7 @@ This is a showcase app, not a production-grade service.
 - 3 attempts per question; a question locks when:
   - the answer is correct, or
   - attempts are exhausted.
-- Provider failover (`openai`, `perplexity`, `gemini`) with strict schema validation.
+- Provider failover (`gemini`, `openai`) with strict schema validation.
 - Optional mock mode (sample quiz data, no LLM calls when forced).
 - Session restore on reload/screen lock (if backend session still exists).
 - Animated UI transitions and floating paper-shape background.
@@ -58,7 +58,6 @@ Backend root route (`/`) is a metadata route that returns API base info.
    - `cp .env.example .env`
 2. Fill API keys as needed:
    - `OPENAI_API_KEY`
-   - `PERPLEXITY_API_KEY`
    - `GEMINI_API_KEY`
 3. Start containers:
    - `docker compose up --build -d`
@@ -85,9 +84,8 @@ Use `.env.example` as canonical reference.
 
 ### Provider order and failover
 
-- `LLM_PROVIDER_1=openai`
-- `LLM_PROVIDER_2=perplexity`
-- `LLM_PROVIDER_3=gemini`
+- `LLM_PROVIDER_1=gemini`
+- `LLM_PROVIDER_2=openai`
 - `LLM_TIMEOUT_MS=90000`
 - `LLM_MAX_RETRIES_PER_PROVIDER=0`
 - `LLM_FAILOVER_ON=all`

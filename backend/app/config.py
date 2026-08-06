@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import List
 
 
-ALLOWED_PROVIDERS = {"openai", "perplexity", "gemini"}
+ALLOWED_PROVIDERS = {"gemini", "openai"}
 
 
 def _as_bool(value: str | None, default: bool) -> bool:
@@ -61,9 +61,6 @@ class Settings:
     openai_api_key: str
     openai_base_url: str
 
-    perplexity_api_key: str
-    perplexity_base_url: str
-
     gemini_api_key: str
     gemini_base_url: str
 
@@ -81,13 +78,12 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         provider_order = [
-            os.getenv("LLM_PROVIDER_1", "openai").strip().lower(),
-            os.getenv("LLM_PROVIDER_2", "perplexity").strip().lower(),
-            os.getenv("LLM_PROVIDER_3", "gemini").strip().lower(),
+            os.getenv("LLM_PROVIDER_1", "gemini").strip().lower(),
+            os.getenv("LLM_PROVIDER_2", "openai").strip().lower(),
         ]
         provider_order = [p for p in provider_order if p in ALLOWED_PROVIDERS]
         if not provider_order:
-            provider_order = ["openai", "perplexity", "gemini"]
+            provider_order = ["gemini", "openai"]
 
         app_base_path = os.getenv("APP_BASE_PATH", "").strip()
         if app_base_path and not app_base_path.startswith("/"):
@@ -114,14 +110,10 @@ class Settings:
             llm_telemetry_enabled=_as_bool(os.getenv("LLM_TELEMETRY_ENABLED"), True),
             llm_telemetry_dir=os.getenv("LLM_TELEMETRY_DIR", "runtime/llm_telemetry"),
             model_topic_guardrail=os.getenv("MODEL_TOPIC_GUARDRAIL", "gpt-5-nano"),
-            model_quiz_generation=os.getenv("MODEL_QUIZ_GENERATION", "gpt-5-mini"),
-            model_short_grading=os.getenv("MODEL_SHORT_GRADING", "gpt-5-mini"),
+            model_quiz_generation=os.getenv("MODEL_QUIZ_GENERATION", "gpt-5.6-luna"),
+            model_short_grading=os.getenv("MODEL_SHORT_GRADING", "gpt-5.6-luna"),
             openai_api_key=os.getenv("OPENAI_API_KEY", ""),
             openai_base_url=os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1"),
-            perplexity_api_key=os.getenv("PERPLEXITY_API_KEY", ""),
-            perplexity_base_url=os.getenv(
-                "PERPLEXITY_BASE_URL", "https://api.perplexity.ai"
-            ),
             gemini_api_key=os.getenv("GEMINI_API_KEY", ""),
             gemini_base_url=os.getenv(
                 "GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta"
@@ -149,6 +141,16 @@ class Settings:
         specific = os.getenv(f"{provider_key}_MODEL_{task_key}")
         if specific:
             return specific
+
+        if provider == "gemini":
+            gemini_defaults = {
+                "TOPIC_GUARDRAIL": "gemini-2.5-flash-lite",
+                "QUIZ_GENERATION": "gemini-3.5-flash",
+                "SHORT_GRADING": "gemini-2.5-flash-lite",
+            }
+            model = gemini_defaults.get(task_key)
+            if model:
+                return model
 
         if task_key == "TOPIC_GUARDRAIL":
             return self.model_topic_guardrail

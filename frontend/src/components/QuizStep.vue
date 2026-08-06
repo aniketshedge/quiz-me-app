@@ -270,7 +270,7 @@ const cardExit = computed(() =>
 const cardTransition = computed(() =>
   reducedMotion.value
     ? { duration: 0.14 }
-    : { duration: 0.28, ease: "easeOut" }
+    : { duration: 0.28, ease: "easeOut" as const }
 );
 
 const stemInitial = computed(() =>
@@ -283,12 +283,12 @@ const stemExit = computed(() =>
 const stemTransition = computed(() =>
   reducedMotion.value
     ? { duration: 0.12 }
-    : { duration: 0.2, ease: "easeOut" }
+    : { duration: 0.2, ease: "easeOut" as const }
 );
 
 const optionInitial = computed(() => (reducedMotion.value ? { opacity: 0 } : { opacity: 0, y: 10 }));
 const optionAnimate = { opacity: 1, y: 0 };
-function optionTransition(index: number): { duration: number; delay: number; ease?: string } {
+function optionTransition(index: number): { duration: number; delay: number; ease?: "easeOut" } {
   if (reducedMotion.value) {
     return { duration: 0.12, delay: 0 };
   }
@@ -305,6 +305,6 @@ const feedbackExit = computed(() => (reducedMotion.value ? { opacity: 0 } : { op
 const feedbackTransition = computed(() =>
   reducedMotion.value
     ? { duration: 0.12 }
-    : { duration: 0.2, ease: "easeOut" }
+    : { duration: 0.2, ease: "easeOut" as const }
 );
 </script>

@@ -39,13 +39,6 @@ class LLMManager:
                 timeout_ms=timeout_ms,
                 supports_json_schema_response=True,
             ),
-            "perplexity": OpenAICompatibleProvider(
-                name="perplexity",
-                api_key=settings.perplexity_api_key,
-                base_url=settings.perplexity_base_url,
-                timeout_ms=timeout_ms,
-                supports_json_schema_response=False,
-            ),
             "gemini": GeminiProvider(
                 name="gemini",
                 api_key=settings.gemini_api_key,
@@ -86,20 +79,6 @@ class LLMManager:
             + "\n\nCRITICAL: Return one COMPLETE JSON object with all required fields and all 15 questions. "
             + "Do not truncate. Ensure all arrays/objects are fully closed."
         )
-
-    @staticmethod
-    def _extra_invalid_json_retry_limit(provider_name: str, task: str) -> int:
-        if provider_name == "perplexity" and task == "quiz_generation":
-            return 1
-        return 0
-
-    @staticmethod
-    def _max_output_tokens(provider_name: str, task: str) -> int | None:
-        if provider_name != "perplexity":
-            return None
-        if task.startswith("quiz_generation"):
-            return 8000
-        return None
 
     def _repair_json(
         self,
@@ -143,7 +122,6 @@ class LLMManager:
                     model=model,
                     system_prompt=repair_system,
                     user_prompt=repair_user,
-                    max_output_tokens=self._max_output_tokens(provider_name, f"{task}_repair"),
                 )
             )
             self.telemetry.measure_and_record(
@@ -277,7 +255,7 @@ class LLMManager:
             model = self.settings.get_task_model(provider_name, task)
             json_schema = model_type.model_json_schema()
             attempts = max(0, self.settings.llm_max_retries_per_provider)
-            extra_invalid_json_retries = self._extra_invalid_json_retry_limit(provider_name, task)
+            extra_invalid_json_retries = 0
             total_attempts = attempts + 1 + extra_invalid_json_retries
             for attempt_index in range(total_attempts):
                 attempt_number = attempt_index + 1
@@ -293,7 +271,6 @@ class LLMManager:
                             system_prompt=system_prompt,
                             user_prompt=prompt_for_attempt,
                             json_schema=json_schema,
-                            max_output_tokens=self._max_output_tokens(provider_name, task),
                         )
                     )
                     raw_text = raw.text
